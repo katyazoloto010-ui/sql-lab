@@ -22,10 +22,32 @@ export type Result = {
   truncated?: boolean;
 };
 export type Progress = {
+  version: 2;
   topics: number[];
   solved: string[];
   attempts: Record<string, number>;
   drafts: Record<string, string>;
   variant: number;
   dark: boolean;
+  primaryVariant: number;
+  textSize: "normal" | "large";
+  collapsed: boolean;
+  lastPage: string;
+  lastTopic: number;
+  hints: Record<string, number>;
+  viewedSolutions: string[];
+  independentSolved: string[];
+  quizzes: Record<
+    string,
+    { answers: number[]; score: number; total: number; at: string }
+  >;
+  activity: {
+    id: string;
+    title: string;
+    at: string;
+    type: "topic" | "task" | "quiz";
+  }[];
+  queryHistory: { query: string; variant: number; at: string }[];
+  sandboxTabs: Record<string, { id: string; title: string; sql: string }[]>;
+  legacySolved: string[];
 };

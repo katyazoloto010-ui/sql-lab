@@ -14,6 +14,10 @@ import {
   Menu,
   ChevronRight,
   Database,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  Presentation,
 } from "lucide-react";
 import { useProgress } from "../hooks/useProgress";
 import { Home } from "../pages/Home";
@@ -36,17 +40,22 @@ const navigation = [
   ["teacher", "Преподавателю", GraduationCap],
   ["about", "О платформе", Info],
 ] as const;
-function route() {
-  const r = location.hash.slice(1);
+function route(saved = "home") {
+  const r = (location.hash.slice(1) || saved).split("?")[0];
   return navigation.some((n) => n[0] === r) ? r : "home";
 }
 function App() {
   const { progress, setProgress, storageError } = useProgress();
-  const [page, setPage] = useState(route),
-    [mobile, setMobile] = useState(false);
+  const [page, setPage] = useState(() => route(progress.lastPage)),
+    [mobile, setMobile] = useState(false),
+    [settings, setSettings] = useState(false),
+    [demo, setDemo] = useState(false);
   useEffect(() => {
+    if (!location.hash && progress.lastPage !== "home")
+      location.hash = progress.lastPage;
     const on = () => {
       setPage(route());
+      setProgress((p) => ({ ...p, lastPage: location.hash.slice(1) }));
       setMobile(false);
       window.scrollTo(0, 0);
     };
@@ -56,11 +65,29 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = progress.dark ? "dark" : "light";
   }, [progress.dark]);
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--lesson-size",
+      progress.textSize === "large" ? "21px" : "18px",
+    );
+  }, [progress.textSize]);
   const navigate = (s: string) => {
     location.hash = s;
   };
   return (
-    <div className="app">
+    <div
+      className={`app ${progress.collapsed ? "nav-collapsed" : ""} ${demo ? "demo-mode" : ""}`}
+    >
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        Перейти к содержанию
+      </a>
       <aside className={`sidebar ${mobile ? "open" : ""}`}>
         <a className="brand" href="#home">
           <span className="brand-icon">
@@ -72,12 +99,30 @@ function App() {
           </span>
         </a>
         <div className="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <button
+          className="collapse-nav"
+          aria-label={
+            progress.collapsed ? "Развернуть навигацию" : "Свернуть навигацию"
+          }
+          aria-expanded={!progress.collapsed}
+          onClick={() =>
+            setProgress((p) => ({ ...p, collapsed: !p.collapsed }))
+          }
+        >
+          {progress.collapsed ? (
+            <PanelLeftOpen size={20} />
+          ) : (
+            <PanelLeftClose size={20} />
+          )}
+        </button>
         <nav>
           {navigation.map(([id, label, Icon], i) => (
             <React.Fragment key={id}>
               {i === 6 && <div className="nav-divider" />}
               <a
                 href={`#${id}`}
+                title={label}
+                aria-label={label}
                 aria-current={page === id ? "page" : undefined}
                 className={page === id ? "active" : ""}
               >
@@ -130,9 +175,65 @@ function App() {
           <span className="topbar-note">
             Учитесь. Практикуйтесь. Создавайте.
           </span>
+          <div className="topbar-actions">
+            <button
+              className="icon-button"
+              title="Настройки читаемости"
+              aria-label="Настройки"
+              aria-expanded={settings}
+              onClick={() => setSettings((v) => !v)}
+            >
+              <Settings size={20} />
+            </button>
+            <button
+              className={`icon-button ${demo ? "active" : ""}`}
+              title="Временный режим демонстрации"
+              aria-label={
+                demo ? "Выключить демонстрацию" : "Режим демонстрации"
+              }
+              aria-pressed={demo}
+              onClick={() => setDemo((v) => !v)}
+            >
+              <Presentation size={20} />
+            </button>
+          </div>
           <span className="avatar">С</span>
         </header>
-        <main>
+        {settings && (
+          <section
+            className="settings-panel panel"
+            aria-label="Настройки читаемости"
+          >
+            <h2>Настройки интерфейса</h2>
+            <label>
+              Учебный текст{" "}
+              <select
+                aria-label="Размер учебного текста"
+                value={progress.textSize}
+                onChange={(e) =>
+                  setProgress((p) => ({
+                    ...p,
+                    textSize: e.target.value as "normal" | "large",
+                  }))
+                }
+              >
+                <option value="normal">Обычный — 18 px</option>
+                <option value="large">Увеличенный — 21 px</option>
+              </select>
+            </label>
+            <p>
+              Настройки сохраняются в этом браузере. Режим демонстрации
+              включается временно.
+            </p>
+            <button
+              className="button secondary"
+              onClick={() => setSettings(false)}
+            >
+              Закрыть настройки
+            </button>
+          </section>
+        )}
+        <main id="main-content" tabIndex={-1}>
           {storageError && (
             <div role="alert" className="feedback error">
               Браузер не смог сохранить прогресс. Проверьте свободное место и
