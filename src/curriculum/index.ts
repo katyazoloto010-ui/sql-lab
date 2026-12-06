@@ -1,3 +1,4 @@
+import { support, practiceSolutions, practicePrompts } from "./support";
 export const sources = {
   language: "https://www.sqlite.org/lang.html",
   select: "https://www.sqlite.org/lang_select.html",
@@ -41,7 +42,7 @@ const lesson = (
   questions,
   source,
 });
-export const lessons: Lesson[] = [
+const baseLessons: Lesson[] = [
   lesson(
     "Понятие базы данных",
     "База данных — организованная совокупность связанных данных, предназначенная для хранения и обработки.",
@@ -382,6 +383,13 @@ export const lessons: Lesson[] = [
     [sources.select, sources.aggregate, sources.keys],
   ),
 ];
+export const lessons = baseLessons.map((l, i) => ({
+  ...l,
+  ...support[i],
+  practiceSolution: practiceSolutions[i],
+  practicePrompt: practicePrompts[i],
+  summary: `${support[i].goal} ${support[i].quiz[0].explanation}`,
+}));
 export const modules = [
   {
     title: "Модель данных",

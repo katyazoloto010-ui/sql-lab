@@ -1,6 +1,6 @@
 import initSqlJs from "sql.js";
 import wasmUrl from "sql.js/dist/sql-wasm.wasm?url";
-import { execute, check } from "../services/engine";
+import { execute, check, checkExercise } from "../services/engine";
 import { seed, variants } from "../databases";
 import type { Database } from "sql.js";
 const ready = initSqlJs({ locateFile: () => wasmUrl });
@@ -15,6 +15,8 @@ self.onmessage = async (e) => {
     query,
     index,
     bytes,
+    solution,
+    structural,
     context = "sandbox",
   } = e.data;
   try {
@@ -24,7 +26,7 @@ self.onmessage = async (e) => {
       current !== variant ||
       currentContext !== context ||
       action === "reset" ||
-      (context === "practice" && action === "run")
+      (["practice", "theory"].includes(context) && action === "run")
     ) {
       db?.close();
       db = new SQL.Database();
@@ -43,6 +45,13 @@ self.onmessage = async (e) => {
       }
       db.close();
       db = imported;
+    }
+    if (action === "lessonCheck") {
+      self.postMessage({
+        id,
+        ...checkExercise(SQL, variant, query, solution, structural),
+      });
+      return;
     }
     if (action === "check") {
       self.postMessage({ id, ...check(SQL, variant, index, query) });

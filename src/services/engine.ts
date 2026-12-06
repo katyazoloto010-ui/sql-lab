@@ -97,3 +97,52 @@ export function check(
     results: display,
   };
 }
+
+/** Theory exercises run in fresh databases, including DML/DDL state checks. */
+export function checkExercise(
+  SQL: SqlJsStatic,
+  variantId: number,
+  query: string,
+  solution: string,
+  structural = false,
+) {
+  const a = new SQL.Database(),
+    b = new SQL.Database();
+  try {
+    a.run(seed(variants[variantId - 1]));
+    b.run(seed(variants[variantId - 1]));
+    const actual = execute(a, query, 2000),
+      expected = execute(b, solution, 2000);
+    const lastA = actual.at(-1),
+      lastB = expected.at(-1);
+    const tables = (db: Database) =>
+      db
+        .exec(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+        )[0]
+        ?.values.map((r) => String(r[0])) || [];
+    const snapshot = (db: Database) =>
+      tables(db).map((t) => [
+        t,
+        db.exec(`PRAGMA table_info("${t}")`),
+        db.exec(`PRAGMA foreign_key_list("${t}")`),
+        db.exec(`SELECT * FROM "${t}" ORDER BY 1`),
+      ]);
+    const correct =
+      actual.length === expected.length &&
+      !actual.some((r) => r.truncated) &&
+      equalResults(lastA, lastB, /ORDER BY/i.test(solution)) &&
+      (!structural ||
+        JSON.stringify(snapshot(a)) === JSON.stringify(snapshot(b)));
+    return {
+      status: correct ? "correct" : "wrong",
+      message: correct
+        ? "Закрепление выполнено верно."
+        : "Результат или конечное состояние базы отличается от условия. Проверьте столбцы, ограничения и изменённые строки.",
+      results: actual,
+    };
+  } finally {
+    a.close();
+    b.close();
+  }
+}

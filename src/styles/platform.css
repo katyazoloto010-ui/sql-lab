@@ -662,3 +662,94 @@ footer span {
     display: none;
   }
 }
+.module-lessons {
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+.module-lessons summary {
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  gap: 12px;
+}
+.module-lessons > progress {
+  margin: 12px 0;
+}
+.lesson-num.learned {
+  color: var(--success);
+}
+.lesson-toc {
+  margin-top: 20px;
+}
+.lesson-toc a {
+  display: block;
+  font-size: 14px;
+  margin: 9px 0;
+}
+.glossary {
+  display: grid;
+  gap: 12px;
+}
+.glossary > div {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--code);
+}
+.glossary dt {
+  font-size: 18px;
+  font-weight: 600;
+}
+.glossary dd {
+  margin: 6px 0 0;
+  font-size: var(--lesson-size);
+  line-height: 1.65;
+}
+.lesson-article section {
+  scroll-margin-top: 20px;
+}
+.interactive-example {
+  overflow: hidden;
+  margin: 20px 0;
+}
+.interactive-example .panel-title {
+  font-size: 14px;
+}
+.interactive-example .editor {
+  font-size: var(--code-size);
+}
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  margin: 20px 0;
+  padding: 16px;
+}
+legend {
+  padding: 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 11px 0;
+  cursor: pointer;
+}
+.quiz-option input {
+  margin-top: 8px;
+  accent-color: var(--primary);
+  min-width: 17px;
+}
+.quiz-explanation {
+  font-size: 16px !important;
+  background: var(--soft);
+  padding: 12px;
+  border-radius: 6px;
+}
+.lesson-article .relation-diagram {
+  flex-wrap: wrap;
+}
