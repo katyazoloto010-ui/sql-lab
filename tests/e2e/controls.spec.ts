@@ -60,13 +60,11 @@ test("Импорт SQLite и скачивание CSV", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Выполнить", exact: true }),
   ).toBeEnabled();
-  await page
-    .getByLabel("Загрузить SQLite", { exact: true })
-    .setInputFiles({
-      name: "учебная.sqlite",
-      mimeType: "application/octet-stream",
-      buffer: Buffer.from(bytes),
-    });
+  await page.getByLabel("Загрузить SQLite", { exact: true }).setInputFiles({
+    name: "учебная.sqlite",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(bytes),
+  });
   await expect(page.getByRole("status")).toContainText("База загружена");
   await page.locator(".cm-content").fill("SELECT * FROM custom");
   await page.getByRole("button", { name: "Выполнить", exact: true }).click();
@@ -84,6 +82,20 @@ test("Планшет, светлая и тёмная главная, печат�
     path: "test-results/dashboard-light.png",
     fullPage: true,
   });
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 1000 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    if (width === 390)
+      await page.screenshot({
+        path: "test-results/dashboard-mobile-light.png",
+        fullPage: true,
+      });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "Тёмная тема" }).click();
   await page.screenshot({
     path: "test-results/dashboard-dark.png",
@@ -95,6 +107,15 @@ test("Планшет, светлая и тёмная главная, печат�
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await page
+    .getByRole("button", { name: "Открыть SQL-песочницу", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "SQL-песочница", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Выполнить", exact: true }),
+  ).toBeEnabled();
   await page.getByRole("link", { name: "Преподавателю", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Преподавателю", exact: true }),
