@@ -46,7 +46,7 @@ it("Принимает альтернативный способ и другие
       SQL,
       1,
       2,
-      "SELECT id,name,group_id,value FROM books WHERE NOT(value <= 700)",
+      "SELECT id,name,author_id,price FROM books WHERE NOT(price <= 700)",
     ).status,
   ).toBe("correct");
   expect(
@@ -54,7 +54,7 @@ it("Принимает альтернативный способ и другие
       SQL,
       1,
       8,
-      "SELECT b.name AS x,a.name AS y FROM authors a, books b WHERE b.group_id=a.id",
+      "SELECT b.name AS x,a.name AS y FROM authors a, books b WHERE b.author_id=a.id",
     ).status,
   ).toBe("correct");
 });
@@ -63,11 +63,11 @@ it("Отклоняет неверные данные, порядок, измен
     "wrong",
   );
   expect(
-    check(SQL, 1, 3, "SELECT name,value FROM books ORDER BY value ASC,id")
+    check(SQL, 1, 3, "SELECT name,price FROM books ORDER BY price ASC,id")
       .status,
   ).toBe("wrong");
   expect(
-    check(SQL, 1, 0, "UPDATE books SET value=1; SELECT * FROM books").status,
+    check(SQL, 1, 0, "UPDATE books SET price=1; SELECT * FROM books").status,
   ).toBe("wrong");
   expect(check(SQL, 1, 0, "").status).toBe("incomplete");
   expect(() => check(SQL, 1, 0, "SELEC * FROM books")).toThrow();
@@ -94,8 +94,8 @@ it("Изолирует песочницу и проверки", () => {
     b = new SQL.Database();
   a.run(seed(variants[0]));
   b.run(seed(variants[0]));
-  a.run("UPDATE books SET value=0");
-  expect(b.exec("SELECT SUM(value) FROM books")[0].values[0][0]).toBe(5000);
+  a.run("UPDATE books SET price=0");
+  expect(b.exec("SELECT SUM(price) FROM books")[0].values[0][0]).toBe(5000);
   expect(check(SQL, 1, 0, tasksFor(variants[0])[0].solution).status).toBe(
     "correct",
   );

@@ -1,6 +1,6 @@
 import { Printer } from "lucide-react";
 import { schedule, teacherNotes } from "../data/teacher";
-import { variants } from "../databases";
+import { variants, columns } from "../databases";
 import { tasksFor } from "../tasks";
 export function Teacher() {
   return (
@@ -68,9 +68,9 @@ export function Teacher() {
             </summary>
             <p>{v.description}</p>
             <p>
-              Связи: {v.tables[0]}.id → {v.tables[1]}.group_id; {v.tables[1]}.id
-              → {v.tables[3]}.item_id; {v.tables[2]}.id → {v.tables[3]}
-              .person_id.
+              Связи: {v.tables[0]}.id → {v.tables[1]}.{columns(v).parent};{" "}
+              {v.tables[1]}.id → {v.tables[3]}.{columns(v).item}; {v.tables[2]}
+              .id → {v.tables[3]}.{columns(v).person}.
             </p>
             {tasksFor(v).map((t) => (
               <section key={t.id}>

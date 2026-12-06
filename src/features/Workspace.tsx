@@ -1,3 +1,5 @@
+import { activity } from "../services/progress";
+import { lessons } from "../curriculum";
 import { useEffect, useState } from "react";
 import {
   Play,
@@ -52,7 +54,7 @@ export function Workspace({
   useEffect(() => {
     setResults([]);
     setMessage("");
-    setHints(0);
+    setHints(progress.hints[task.id] || 0);
     setBusy(true);
     request({ action: "schema", variant: v.id }).then((r) => {
       setTables(r.tables);
@@ -64,7 +66,7 @@ export function Workspace({
     setHints(0);
     setResults([]);
     setMessage("");
-  }, [index]);
+  }, [index, v.id]);
   async function run(check = false) {
     if (busy) return;
     setBusy(true);
@@ -89,7 +91,17 @@ export function Workspace({
     if (r.results) setResults(r.results);
     if (r.tables) setTables(r.tables);
     if (r.status === "correct")
-      update((p) => ({ ...p, solved: [...new Set([...p.solved, task.id])] }));
+      update((p) => ({
+        ...p,
+        solved: [...new Set([...p.solved, task.id])],
+        independentSolved: !p.viewedSolutions.includes(task.id)
+          ? [...new Set([...p.independentSolved, task.id])]
+          : p.independentSolved,
+        activity: [
+          activity("task", v.name + ": " + task.title),
+          ...p.activity,
+        ].slice(0, 200),
+      }));
     setBusy(false);
     setTab("result");
   }
@@ -199,7 +211,7 @@ export function Workspace({
                 <Lightbulb size={17} /> Подсказки
               </h3>
               {task.hints.slice(0, hints).map((h, i) =>
-                i === 2 ? (
+                i === 3 ? (
                   <div key={i}>
                     <pre>{h}</pre>
                     <p>{task.explanation}</p>
@@ -210,12 +222,23 @@ export function Workspace({
                   </p>
                 ),
               )}
-              {hints < 3 && (
+              {hints < 4 && (
                 <button
                   className="button secondary"
-                  onClick={() => setHints((h) => h + 1)}
+                  onClick={() => {
+                    const n = hints + 1;
+                    setHints(n);
+                    update((p) => ({
+                      ...p,
+                      hints: { ...p.hints, [task.id]: n },
+                      viewedSolutions:
+                        n === 4
+                          ? [...new Set([...p.viewedSolutions, task.id])]
+                          : p.viewedSolutions,
+                    }));
+                  }}
                 >
-                  {hints === 2 ? "Открыть решение" : "Следующая подсказка"}
+                  {hints === 3 ? "Открыть решение" : "Следующая подсказка"}
                 </button>
               )}
               <p className="muted">

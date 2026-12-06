@@ -1,6 +1,8 @@
+import { migrateSql } from "../databases/metadata";
 import type { Progress } from "../types";
 export const initial: Progress = {
   version: 2,
+  schemaVersion: 2,
   topics: [],
   solved: [],
   attempts: {},
@@ -35,6 +37,12 @@ export function normalizeProgress(value: unknown): Progress {
     drafts = Object.fromEntries(
       Object.entries(record(p.drafts)).filter(([, v]) => typeof v === "string"),
     ) as Record<string, string>;
+  for (const [key, sql] of Object.entries(drafts)) {
+    const id = Number(
+      key.startsWith("sandbox-") ? key.slice(8) : key.split("-")[0],
+    );
+    if (p.schemaVersion !== 2 && id >= 1 && id <= 6) drafts[key] = migrateSql({ id }, sql);
+  }
   return {
     ...initial,
     version: 2,

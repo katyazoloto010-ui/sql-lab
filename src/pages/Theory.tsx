@@ -87,7 +87,7 @@ export function Theory({
             return (
               <details
                 key={m.title}
-                open={search ? true : undefined}
+                open={search ? true : selected >= m.start && selected < m.end}
                 className="module-lessons"
               >
                 <summary>
@@ -203,7 +203,7 @@ export function Theory({
                 </p>
                 <ResultTable
                   result={{
-                    columns: ["id", "name", "value"],
+                    columns: ["id", "name", "price"],
                     values: [
                       [1, "Тихий берег", 400],
                       [2, "Мир алгоритмов", 1200],
@@ -223,13 +223,13 @@ export function Theory({
                 <span>
                   books
                   <br />
-                  <small>FK group_id</small>
+                  <small>FK author_id</small>
                 </span>
                 <b>1 → N</b>
                 <span>
                   loans
                   <br />
-                  <small>FK item_id · person_id</small>
+                  <small>FK book_id · reader_id</small>
                 </span>
                 <b>N ← 1</b>
                 <span>

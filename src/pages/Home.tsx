@@ -76,13 +76,13 @@ export function Home({
             <code>
               <span className="code-comment">-- Всё начинается с вопроса</span>
               <br />
-              <b>SELECT</b> name, value
+              <b>SELECT</b> name, price
               <br />
               <b>FROM</b> books
               <br />
-              <b>WHERE</b> value &gt; 700
+              <b>WHERE</b> price &gt; 700
               <br />
-              <b>ORDER BY</b> value <b>DESC</b>;
+              <b>ORDER BY</b> price <b>DESC</b>;
             </code>
             <div className="code-success">
               <Check size={14} /> Готовы исследовать данные?
@@ -198,7 +198,7 @@ export function Home({
               </span>
               <span>
                 <i>3</i>
-                <b>WHERE</b> value &gt; 700;
+                <b>WHERE</b> price &gt; 700;
               </span>
             </code>
             <button

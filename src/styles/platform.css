@@ -753,3 +753,85 @@ legend {
 .lesson-article .relation-diagram {
   flex-wrap: wrap;
 }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.toolbar > span {
+  font-size: 15px;
+  color: var(--muted);
+}
+.variant-card .domain-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--domain-soft);
+  color: var(--domain-color);
+}
+.domain-0 {
+  --domain-color: #16834f;
+  --domain-soft: #e8f7ef;
+}
+.domain-1 {
+  --domain-color: #237d9a;
+  --domain-soft: #eaf6fa;
+}
+.domain-2 {
+  --domain-color: #a36527;
+  --domain-soft: #fcf1e4;
+}
+.domain-3 {
+  --domain-color: #6477a4;
+  --domain-soft: #eff2fa;
+}
+.domain-4 {
+  --domain-color: #258d89;
+  --domain-soft: #e7f6f3;
+}
+.domain-5 {
+  --domain-color: #6e862b;
+  --domain-soft: #f1f5e4;
+}
+.main-variant {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.variant-meta {
+  margin-top: auto;
+}
+.variant-card .text-button {
+  margin-top: 16px;
+}
+.database-schema td:last-child {
+  white-space: normal;
+  min-width: 220px;
+}
+.database-schema > details {
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.database-schema summary {
+  padding: 14px;
+  background: var(--code);
+}
+.task-requirements {
+  margin: 20px 0;
+}
+.task-requirements li {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.schema-code pre {
+  font-size: 15px;
+}
+[data-theme="dark"] .domain-icon {
+  background: var(--code);
+  color: var(--primary);
+}

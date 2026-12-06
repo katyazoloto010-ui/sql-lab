@@ -106,7 +106,7 @@ export const support = [
       ["Кортеж", "Набор значений атрибутов одного объекта."],
       ["Домен", "Множество допустимых значений атрибута."],
     ],
-    "Отношение: books(id, name, group_id, value)",
+    "Отношение: books(id, name, author_id, price)",
     [
       q(
         "Что соответствует атрибуту в табличном представлении?",
@@ -342,7 +342,7 @@ export const support = [
   u(
     "Отбирать строки по условиям и правильно проверять NULL.",
     "Фильтр превращает полный каталог в ответ на конкретный вопрос.",
-    "Мысленно проверьте условие на каждой строке. Для value > 700 строка с 700 не подходит. При value >= 700 подходит. NULL в обычном сравнении даёт неизвестный результат, а WHERE сохраняет только истинные. Поэтому WHERE city = NULL не находит неизвестные города: необходим IS NULL.",
+    "Мысленно проверьте условие на каждой строке. Для price > 700 строка с 700 не подходит. При price >= 700 подходит. NULL в обычном сравнении даёт неизвестный результат, а WHERE сохраняет только истинные. Поэтому WHERE city = NULL не находит неизвестные города: необходим IS NULL.",
     [
       [
         "Предикат",
@@ -417,7 +417,7 @@ export const support = [
       ["DESC", "Сортировка по убыванию."],
       ["Ключ сортировки", "Выражение, по которому сравнивают строки."],
     ],
-    "ORDER BY value DESC, id ASC",
+    "ORDER BY price DESC, id ASC",
     [
       q(
         "Как получить сначала большие значения?",
@@ -442,7 +442,7 @@ export const support = [
   u(
     "Удалять повторения результата и ограничивать его объём.",
     "Уникальные значения и краткие рейтинги часто нужны в аналитике.",
-    "DISTINCT действует на всю результирующую строку. Если выбрать city и name, два участника одного города не сольются при разных именах. LIMIT 2 возвращает не более двух строк, даже если исходный набор меньше. Для «двух самых дорогих» сначала требуется ORDER BY value DESC и разрешение равенств.",
+    "DISTINCT действует на всю результирующую строку. Если выбрать city и name, два участника одного города не сольются при разных именах. LIMIT 2 возвращает не более двух строк, даже если исходный набор меньше. Для «двух самых дорогих» сначала требуется ORDER BY price DESC и разрешение равенств.",
     [
       ["DISTINCT", "Устранение повторяющихся выходных строк."],
       ["LIMIT", "Максимальное число возвращаемых строк."],
@@ -483,7 +483,7 @@ export const support = [
       ["COUNT(*)", "Количество строк."],
       ["COUNT(поле)", "Количество не-NULL значений поля."],
     ],
-    "SELECT COUNT(*), SUM(value), AVG(value), MIN(value), MAX(value) FROM books;",
+    "SELECT COUNT(*), SUM(price), AVG(price), MIN(price), MAX(price) FROM books;",
     [
       q(
         "Что считает COUNT(city)?",
@@ -521,7 +521,7 @@ export const support = [
         "Выбранный столбец вне ключей и агрегатов, который может быть неоднозначен.",
       ],
     ],
-    "SELECT group_id, COUNT(*) FROM books GROUP BY group_id;",
+    "SELECT author_id, COUNT(*) FROM books GROUP BY author_id;",
     [
       q(
         "Что означает одна строка группового отчёта?",
@@ -555,13 +555,13 @@ export const support = [
     "GROUP BY ключ HAVING COUNT(*) >= 2",
     [
       q(
-        "Где проверить SUM(value)>1000 для группы?",
+        "Где проверить SUM(price)>1000 для группы?",
         ["WHERE", "HAVING", "LIMIT"],
         1,
         "Агрегатный итог доступен при отборе групп.",
       ),
       q(
-        "Где отобрать исходные книги value>700?",
+        "Где отобрать исходные книги price>700?",
         ["WHERE", "HAVING COUNT(*)", "ORDER BY"],
         0,
         "Это условие каждой отдельной строки.",
@@ -583,7 +583,7 @@ export const support = [
       ["LEFT JOIN", "Соединение с сохранением всех строк левого источника."],
       ["ON", "Условие сопоставления строк."],
     ],
-    "FROM authors a LEFT JOIN books b ON b.group_id=a.id",
+    "FROM authors a LEFT JOIN books b ON b.author_id=a.id",
     [
       q(
         "Что сохраняет LEFT JOIN?",
@@ -647,7 +647,7 @@ export const support = [
   u(
     "Задавать структуру и проверяемые ограничения таблицы.",
     "Схема должна защищать смысл данных, а не только хранить текст.",
-    "Таблица посещений не должна принимать отрицательное количество. CHECK(quantity>0) проверяет условие, но NULL даёт неизвестность, а не ложь. Поэтому обязательному числу нужен и NOT NULL. UNIQUE запрещает повторения указанного ключа, но поведение NULL требует отдельного понимания. Структуру после создания можно изучить через PRAGMA table_info, не полагаясь на догадки.",
+    "Таблица посещений не должна принимать отрицательное количество. CHECK(copies>0) проверяет условие, но NULL даёт неизвестность, а не ложь. Поэтому обязательному числу нужен и NOT NULL. UNIQUE запрещает повторения указанного ключа, но поведение NULL требует отдельного понимания. Структуру после создания можно изучить через PRAGMA table_info, не полагаясь на догадки.",
     [
       ["NOT NULL", "Запрет отсутствующего значения."],
       ["CHECK", "Условие допустимости значения или строки."],
@@ -728,21 +728,21 @@ export const practiceSolutions = [
   "SELECT id, name FROM books;",
   "SELECT id, name, city FROM readers;",
   "SELECT typeof(42), typeof('42');",
-  "SELECT id, group_id FROM books;",
-  "SELECT item_id, person_id, date FROM loans;",
+  "SELECT id, author_id FROM books;",
+  "SELECT book_id, reader_id, loan_date FROM loans;",
   "SELECT name FROM books;",
   "SELECT id, name FROM authors;",
   "SELECT * FROM readers WHERE city IS NULL;",
-  "SELECT * FROM books WHERE group_id=1 OR group_id=2;",
-  "SELECT name,value FROM books ORDER BY value ASC,id;",
-  "SELECT name,value FROM books ORDER BY value DESC,id LIMIT 2;",
+  "SELECT * FROM books WHERE author_id=1 OR author_id=2;",
+  "SELECT name,price FROM books ORDER BY price ASC,id;",
+  "SELECT name,price FROM books ORDER BY price DESC,id LIMIT 2;",
   "SELECT COUNT(*),COUNT(city) FROM readers;",
   "SELECT city,COUNT(*) FROM readers GROUP BY city;",
-  "SELECT group_id,SUM(value) FROM books GROUP BY group_id HAVING SUM(value)>1000;",
-  "SELECT a.id,COUNT(b.id) FROM authors a LEFT JOIN books b ON b.group_id=a.id GROUP BY a.id;",
+  "SELECT author_id,SUM(price) FROM books GROUP BY author_id HAVING SUM(price)>1000;",
+  "SELECT a.id,COUNT(b.id) FROM authors a LEFT JOIN books b ON b.author_id=a.id GROUP BY a.id;",
   "INSERT INTO readers(id,name,city) VALUES(90,'Учебный участник','Пермь'); SELECT * FROM readers WHERE id=90;",
   "CREATE TABLE exercise(id INTEGER PRIMARY KEY,name TEXT NOT NULL); PRAGMA table_info(exercise);",
-  "SELECT group_id,SUM(value) FROM books GROUP BY group_id ORDER BY SUM(value) DESC,group_id;",
+  "SELECT author_id,SUM(price) FROM books GROUP BY author_id ORDER BY SUM(price) DESC,author_id;",
 ];
 export const practicePrompts = [
   "Запустите готовый запрос названий книг и найдите в результате «Основы SQL».",
@@ -750,19 +750,19 @@ export const practicePrompts = [
   "Выведите id и name книг. Соотнесите столбец с атрибутом, а строку с кортежем.",
   "Выведите id, name и city читателей в этом порядке.",
   "Получите typeof(42) и typeof('42') в двух столбцах.",
-  "Выведите id и group_id книг: объясните роль каждого ключа.",
-  "Выведите item_id, person_id и date всех выдач.",
+  "Выведите id и author_id книг: объясните роль каждого ключа.",
+  "Выведите book_id, reader_id и loan_date всех выдач.",
   "Выведите названия книг; перед запросом добавьте комментарий.",
   "Выведите id и name авторов в указанном порядке.",
   "Выведите все столбцы читателей с неизвестным городом.",
   "Выведите все столбцы книг первой или второй группы.",
-  "Выведите name и value книг по возрастанию value, при равенстве по id.",
-  "Выведите name и value двух самых дорогих книг, при равенстве — меньший id первым.",
+  "Выведите name и price книг по возрастанию price, при равенстве по id.",
+  "Выведите name и price двух самых дорогих книг, при равенстве — меньший id первым.",
   "Выведите COUNT(*) и COUNT(city) для читателей.",
   "Выведите city и количество читателей по каждому городу, включая NULL.",
-  "Выведите group_id и сумму value только для групп с суммой больше 1000.",
+  "Выведите author_id и сумму price только для групп с суммой больше 1000.",
   "Выведите id каждого автора и количество его книг, включая ноль.",
   "Добавьте читателя id=90, name='Учебный участник', city='Пермь'. Затем выведите его строку. Проверяется конечное состояние базы.",
   "Создайте exercise с id INTEGER PRIMARY KEY и обязательным name TEXT. Выведите PRAGMA table_info(exercise). Проверяются структура и данные.",
-  "Выведите group_id и сумму value книг по группам; сортируйте по сумме по убыванию, при равенстве по group_id.",
+  "Выведите author_id и сумму price книг по группам; сортируйте по сумме по убыванию, при равенстве по author_id.",
 ];

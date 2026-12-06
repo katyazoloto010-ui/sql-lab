@@ -1,73 +1,178 @@
-import { Database, ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  LibraryBig,
+  ShoppingCart,
+  Car,
+  Hotel,
+  Plane,
+  Dumbbell,
+  ArrowRight,
+  Star,
+  ArrowLeft,
+} from "lucide-react";
 import { variants } from "../databases";
 import { tasksFor, levelNames } from "../tasks";
-export function Variants({ choose }: { choose: (id: number) => void }) {
+import { DatabaseSchema } from "../components/DatabaseSchema";
+import type { Progress } from "../types";
+const icons = [LibraryBig, ShoppingCart, Car, Hotel, Plane, Dumbbell];
+export function Variants({
+  choose,
+  progress,
+  update,
+}: {
+  choose: (id: number) => void;
+  progress: Progress;
+  update: React.Dispatch<React.SetStateAction<Progress>>;
+}) {
+  const read = () =>
+    Number(new URLSearchParams(location.hash.split("?")[1]).get("id")) || 0;
+  const [selected, setSelected] = useState(read);
+  useEffect(() => {
+    const on = () => setSelected(read());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  const v = variants[selected - 1];
+  if (v)
+    return (
+      <>
+        <div className="page-heading">
+          <div>
+            <div className="eyebrow">ВАРИАНТ {v.id}</div>
+            <h1>{v.name}</h1>
+            <p>{v.description}</p>
+          </div>
+          <button
+            className="button secondary"
+            onClick={() => {
+              location.hash = "variants";
+              setSelected(0);
+            }}
+          >
+            <ArrowLeft size={17} />
+            Все варианты
+          </button>
+        </div>
+        <div className="panel padded">
+          <div className="toolbar">
+            <button className="button primary" onClick={() => choose(v.id)}>
+              Открыть практикум <ArrowRight size={17} />
+            </button>
+            <button
+              className="button secondary"
+              onClick={() => update((p) => ({ ...p, primaryVariant: v.id }))}
+            >
+              <Star size={17} />
+              {progress.primaryVariant === v.id
+                ? "Основной вариант"
+                : "Сделать основным"}
+            </button>
+            <span>
+              12 заданий · 23 балла · 4 базовых / 5 средних / 3 повышенных
+            </span>
+          </div>
+          <DatabaseSchema variant={v} />
+          <h3>Задания</h3>
+          {tasksFor(v).map((t) => (
+            <details key={t.id} className="solution">
+              <summary>
+                {t.index + 1}. {t.title} · {levelNames[t.level]} · {t.maxScore}{" "}
+                б.
+              </summary>
+              <p>{t.description}</p>
+              <p>
+                <strong>Навык:</strong> {t.skill}
+              </p>
+              <a href={"#theory?topic=" + t.theory}>
+                Изучить соответствующую тему
+              </a>
+            </details>
+          ))}
+        </div>
+      </>
+    );
   return (
     <>
       <div className="page-heading">
         <div>
           <div className="eyebrow">ШЕСТЬ ПРЕДМЕТНЫХ ОБЛАСТЕЙ</div>
           <h1>Индивидуальные варианты</h1>
-          <p>Разные данные. Одинаковые навыки. Выберите свою задачу.</p>
+          <p>
+            Одна матрица навыков, разные данные. Основной вариант определяет
+            вашу учебную траекторию.
+          </p>
         </div>
-        <span className="tag">72 задания</span>
+        <span className="tag">{variants.flatMap(tasksFor).length} задания</span>
       </div>
       <div className="variant-grid">
-        {variants.map((v) => (
-          <article className="panel variant-card" key={v.id}>
-            <div className="card-top">
-              <span className="module-icon">
-                <Database size={22} />
-              </span>
-              <span className="muted">ВАРИАНТ 0{v.id}</span>
-            </div>
-            <h2>{v.name}</h2>
-            <p>{v.description}</p>
-            <div className="er-diagram">
-              <span>
-                {v.tables[0]} <small>PK id</small>
-              </span>
-              <b>1 ↓ N</b>
-              <span>
-                {v.tables[1]} <small>FK group_id</small>
-              </span>
-              <b>1 ↓ N</b>
-              <span>
-                {v.tables[3]} <small>FK item_id · person_id</small>
-              </span>
-              <b>N ↑ 1</b>
-              <span>
-                {v.tables[2]} <small>PK id</small>
-              </span>
-            </div>
-            <p className="muted">4 таблицы · 12 заданий · 23 балла</p>
-            <details>
-              <summary>Содержание и критерии</summary>
-              {tasksFor(v).map((t) => (
-                <p key={t.id}>
-                  {t.index + 1}. {t.title} — {levelNames[t.level]}, {t.level} б.
-                </p>
-              ))}
-              <p>
-                4 базовых, 5 средних и 3 повышенных задания. Проверяются
-                точность результата и обязательная сортировка. Все имена и
-                записи синтетические.
-              </p>
-            </details>
-            <button
-              className="button secondary full"
-              onClick={() => choose(v.id)}
+        {variants.map((v, i) => {
+          const Icon = icons[i],
+            tasks = tasksFor(v),
+            done = tasks.filter((t) => progress.solved.includes(t.id)).length;
+          return (
+            <article
+              className={
+                "panel variant-card domain-" +
+                i +
+                (progress.primaryVariant === v.id ? " main-variant" : "")
+              }
+              key={v.id}
             >
-              Открыть вариант <ArrowUpRight size={17} />
-            </button>
-          </article>
-        ))}
+              <div className="card-top">
+                <span className="domain-icon">
+                  <Icon size={28} />
+                </span>
+                <span className="muted">
+                  Вариант 0{v.id}
+                  {progress.primaryVariant === v.id && (
+                    <Star size={17} aria-label="Основной" />
+                  )}
+                </span>
+              </div>
+              <h2>{v.name}</h2>
+              <p>{v.description}</p>
+              <p className="variant-meta">
+                {v.tables.length} таблицы · {tasks.length} заданий ·{" "}
+                {tasks.reduce((a, t) => a + t.maxScore, 0)} балла
+              </p>
+              <p className="muted">4 базовых · 5 средних · 3 повышенных</p>
+              <progress
+                aria-label={"Прогресс " + v.name}
+                max={12}
+                value={done}
+              />
+              <p className="split">
+                <span>{done}/12 выполнено</span>
+                <strong>{Math.round((done / 12) * 100)}%</strong>
+              </p>
+              <button
+                className="button primary full"
+                onClick={() => {
+                  location.hash = "variants?id=" + v.id;
+                  setSelected(v.id);
+                }}
+              >
+                {done ? "Продолжить вариант" : "Открыть вариант"}{" "}
+                <ArrowRight size={17} />
+              </button>
+              <button
+                className="text-button"
+                aria-pressed={progress.primaryVariant === v.id}
+                onClick={() => update((p) => ({ ...p, primaryVariant: v.id }))}
+              >
+                <Star size={16} />
+                {progress.primaryVariant === v.id
+                  ? "Основной вариант"
+                  : "Выбрать основным"}
+              </button>
+            </article>
+          );
+        })}
       </div>
       <div className="callout">
-        Учебные схемы намеренно используют общие имена столбцов: group_id —
-        родительская связь, item_id — объект, person_id — участник (в
-        автосервисе — услуга), value — числовой показатель. Это позволяет
-        сопоставлять сложность вариантов. Расшифровка доступна в практикуме.
+        Все базы содержат вымышленные данные. Основной вариант можно изменить,
+        остальные доступны для дополнительной практики. Большие схемы и словарь
+        доступны внутри варианта.
       </div>
     </>
   );

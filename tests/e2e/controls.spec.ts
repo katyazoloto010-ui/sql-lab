@@ -12,6 +12,7 @@ test("Кнопки редактора, подсказки, таблицы и в�
     page.getByText("1. Определите нужные столбцы и исходную таблицу."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Следующая подсказка" }).click();
+  await page.getByRole("button", { name: "Следующая подсказка" }).click();
   await page.getByRole("button", { name: "Открыть решение" }).click();
   await expect(page.locator(".assignment pre").first()).toContainText(
     "SELECT * FROM books",

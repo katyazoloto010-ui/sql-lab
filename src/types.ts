@@ -15,6 +15,12 @@ export type Task = {
   level: number;
   hints: string[];
   explanation: string;
+  skill: string;
+  prerequisites: number[];
+  theory: number;
+  requirements: string[];
+  maxScore: number;
+  tables: string[];
 };
 export type Result = {
   columns: string[];
@@ -23,6 +29,7 @@ export type Result = {
 };
 export type Progress = {
   version: 2;
+  schemaVersion: 2;
   topics: number[];
   solved: string[];
   attempts: Record<string, number>;

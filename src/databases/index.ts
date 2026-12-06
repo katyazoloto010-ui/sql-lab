@@ -1,3 +1,5 @@
+import { semanticSql, columns, schemaFor } from "./metadata";
+export { columns, schemaFor, semanticSql };
 import type { Variant } from "../types";
 export const variants: Variant[] = [
   {
@@ -103,7 +105,7 @@ const items = [
 const q = (v: string) => "'" + v.replaceAll("'", "''") + "'";
 export function seed(v: Variant, extra = false) {
   const [a, b, c, d] = v.tables;
-  // Generic column names are deliberately shared across domains to compare learning outcomes.
+  // Shared topology, semantic domain-specific column names.
   let sql = `PRAGMA foreign_keys=ON;
  CREATE TABLE ${a}(id INTEGER PRIMARY KEY,name TEXT NOT NULL);
  CREATE TABLE ${b}(id INTEGER PRIMARY KEY,name TEXT NOT NULL,group_id INTEGER NOT NULL REFERENCES ${a}(id),value REAL NOT NULL CHECK(value>=0));
@@ -151,18 +153,18 @@ export function seed(v: Variant, extra = false) {
   );
   if (extra)
     sql += `INSERT INTO ${b} VALUES(7,'Дополнительная запись',4,2100);INSERT INTO ${c} VALUES(6,'Участник Тест',NULL);INSERT INTO ${d} VALUES(9,7,6,4,'2026-10-01');`;
-  return sql;
+  return semanticSql(v, sql);
 }
-export const fieldHelp: Record<string, string> = {
-  id: "Первичный ключ: уникальный идентификатор",
-  name: "Название / вымышленное имя",
-  group_id: "Внешний ключ родительской таблицы",
-  value:
-    "Учебный числовой показатель: стоимость; для автомобиля — стоимость обслуживания",
-  city: "Город; NULL означает отсутствие сведений",
-  item_id: "Внешний ключ объекта",
-  person_id: "Внешний ключ участника / услуги",
-  quantity:
-    "Количество единиц; для выдачи — экземпляры, бронирования — ночи/места, посещения — занятия",
-  date: "Дата события в формате YYYY-MM-DD",
-};
+export const fieldHelp: Record<string, string> = Object.fromEntries(
+  variants.flatMap((v) =>
+    schemaFor(v).flatMap((t) =>
+      t.fields.map((f) => [
+        f.name,
+        f.description +
+          " · " +
+          f.type +
+          (f.references ? " → " + f.references : ""),
+      ]),
+    ),
+  ),
+);

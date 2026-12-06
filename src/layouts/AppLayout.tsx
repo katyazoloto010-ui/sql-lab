@@ -246,6 +246,8 @@ function App() {
             <Theory progress={progress} update={setProgress} />
           ) : page === "variants" ? (
             <Variants
+              progress={progress}
+              update={setProgress}
               choose={(id) => {
                 setProgress((p) => ({ ...p, variant: id }));
                 navigate("practice");
