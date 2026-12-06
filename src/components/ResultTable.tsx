@@ -3,6 +3,10 @@ export function ResultTable({ result }: { result: Result }) {
   return (
     <div className="table-wrap">
       <table>
+        <caption>
+          Строк в результате: {result.values.length}
+          {result.truncated ? " (вывод ограничен)" : ""}
+        </caption>
         <thead>
           <tr>
             {result.columns.map((c, i) => (

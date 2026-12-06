@@ -67,7 +67,8 @@ export function check(
         return {
           status: "wrong",
           message:
-            "Запрос выполнен, но результат не соответствует условию. Проверьте столбцы, строки и сортировку.",
+            "Запрос выполнен, но результат не соответствует условию. " +
+            diagnose(actual, expected, task.ordered),
           results: display,
         };
       const snapshot = (db: Database) => [
@@ -145,4 +146,33 @@ export function checkExercise(
     a.close();
     b.close();
   }
+}
+
+function diagnose(actual: Result[], expected: Result[], ordered: boolean) {
+  if (actual.length !== 1)
+    return (
+      "Требуется одна таблица результата; получено: " + actual.length + "."
+    );
+  const a = actual[0],
+    b = expected[0];
+  if (a.truncated) return "Превышен объём выдачи проверки. Уточните фильтр.";
+  if (a.columns.length !== b.columns.length)
+    return (
+      "Число столбцов: " +
+      a.columns.length +
+      ", требуется " +
+      b.columns.length +
+      ". Проверьте список SELECT."
+    );
+  if (a.values.length !== b.values.length)
+    return (
+      "Число строк: " +
+      a.values.length +
+      ", требуется " +
+      b.values.length +
+      ". Проверьте WHERE, JOIN и кратность строк."
+    );
+  if (ordered && equalResults(a, b, false))
+    return "Значения и кратность совпали; нарушен порядок строк. Проверьте ORDER BY и второй ключ.";
+  return "Число строк и столбцов совпало, но значения или их кратность отличаются. Проверьте NULL, агрегаты и условия.";
 }

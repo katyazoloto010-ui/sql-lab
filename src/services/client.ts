@@ -53,8 +53,13 @@ export function createSqlClient() {
     });
   }
 
-  return { request, cancel };
+  return { request, cancel, isBusy: () => !!active };
 }
 const shared = createSqlClient();
 export const request = shared.request;
 export const cancel = shared.cancel;
+
+export const sqlClients = {
+  practice: createSqlClient(),
+  sandbox: createSqlClient(),
+};

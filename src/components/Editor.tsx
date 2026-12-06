@@ -7,10 +7,12 @@ export function Editor({
   value,
   onChange,
   onRun,
+  schema = {},
 }: {
   value: string;
   onChange: (s: string) => void;
   onRun: () => void;
+  schema?: Record<string, string[]>;
 }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<EditorView | null>(null),
@@ -41,7 +43,7 @@ export function Editor({
           "No diagnostics": "Нет замечаний",
         }),
         basicSetup,
-        sql({ dialect: SQLite }),
+        sql({ dialect: SQLite, schema }),
         Prec.highest(
           keymap.of([
             {
@@ -62,7 +64,7 @@ export function Editor({
     });
     view.current = v;
     return () => v.destroy();
-  }, []);
+  }, [JSON.stringify(schema)]);
   useEffect(() => {
     const v = view.current;
     if (v && v.state.doc.toString() !== value)

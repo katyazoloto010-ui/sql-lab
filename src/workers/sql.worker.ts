@@ -1,3 +1,4 @@
+import { explainSqlError } from "../services/errors";
 import initSqlJs from "sql.js";
 import wasmUrl from "sql.js/dist/sql-wasm.wasm?url";
 import { execute, check, checkExercise } from "../services/engine";
@@ -8,6 +9,7 @@ let db: Database | undefined;
 let current = 0;
 let currentContext = "";
 self.onmessage = async (e) => {
+  const started = performance.now();
   const {
     id,
     action,
@@ -50,31 +52,53 @@ self.onmessage = async (e) => {
       self.postMessage({
         id,
         ...checkExercise(SQL, variant, query, solution, structural),
+        elapsedMs: performance.now() - started,
       });
       return;
     }
     if (action === "check") {
-      self.postMessage({ id, ...check(SQL, variant, index, query) });
+      self.postMessage({
+        id,
+        ...check(SQL, variant, index, query),
+        elapsedMs: performance.now() - started,
+      });
       return;
     }
     const results = action === "run" ? execute(db, query) : [];
     const tables = db.exec(
       "SELECT name,sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
     );
+    const structure = (tables[0]?.values || []).map(([name, sql]) => {
+      const safe = String(name).replaceAll('"', '""');
+      const fields = db!.exec(`PRAGMA table_info("${safe}")`)[0]?.values || [];
+      const fks =
+        db!.exec(`PRAGMA foreign_key_list("${safe}")`)[0]?.values || [];
+      return {
+        name: String(name),
+        sql: String(sql),
+        fields: fields.map((r) => ({
+          name: String(r[1]),
+          type: String(r[2]),
+          pk: !!r[5],
+          fk: fks.find((k) => k[3] === r[1])?.[2],
+        })),
+      };
+    });
     self.postMessage({
       id,
+      structure,
+      elapsedMs: performance.now() - started,
       results,
       tables: tables[0] || { columns: ["name", "sql"], values: [] },
     });
   } catch (err) {
-    const message = String(err);
-    const help = message.includes("no such table")
-      ? "Таблица не найдена. Проверьте выбранную базу и имя таблицы."
-      : message.includes("no such column")
-        ? "Столбец не найден. Проверьте структуру и псевдонимы."
-        : message.includes("constraint")
-          ? "Нарушено ограничение целостности: проверьте ключи и допустимые значения."
-          : "Проверьте синтаксис: запятые, кавычки, имена таблиц и порядок операторов.";
-    self.postMessage({ id, status: "error", message: `${message}\n${help}` });
+    const { technical, explanation } = explainSqlError(err);
+    self.postMessage({
+      id,
+      status: "error",
+      technical,
+      message: explanation + "\nSQLite: " + technical,
+      elapsedMs: performance.now() - started,
+    });
   }
 };
