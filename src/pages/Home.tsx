@@ -106,7 +106,7 @@ export function Home({
           return (
             <button
               className={`panel module-card module-${i}`}
-              onClick={() => navigate("theory")}
+              onClick={() => navigate("theory?topic=" + m.start)}
               key={m.title}
             >
               <div className="card-top">

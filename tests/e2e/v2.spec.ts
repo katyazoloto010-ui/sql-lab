@@ -1,5 +1,19 @@
 import { test, expect } from "@playwright/test";
 import { initial, progressFile } from "../../src/services/progress";
+test("Карточки маршрута открывают начало соответствующего модуля", async ({
+  page,
+}) => {
+  for (const [i, title] of [
+    "Понятие базы данных",
+    "Основы языка SQL",
+    "Агрегатные функции",
+    "Добавление, изменение и удаление данных",
+  ].entries()) {
+    await page.goto("#home");
+    await page.locator(".module-card").nth(i).click();
+    await expect(page.locator(".lesson-article h2")).toContainText(title);
+  }
+});
 test("Преподавателю: фильтрация банка и отдельные комплекты конструктора", async ({
   page,
 }) => {

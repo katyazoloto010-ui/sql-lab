@@ -1349,3 +1349,19 @@ caption {
 .task-requirements li {
   color: var(--muted);
 }
+:root {
+  --success-text: #17653f;
+  --error-text: #a62e2e;
+}
+[data-theme="dark"] {
+  --success-text: #a0e3bd;
+  --error-text: #ffb1ac;
+}
+.feedback.correct {
+  color: var(--success-text);
+}
+.feedback.error,
+.feedback.wrong,
+.feedback.timeout {
+  color: var(--error-text);
+}
