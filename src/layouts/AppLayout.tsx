@@ -1,3 +1,5 @@
+import { lessons, modules } from "../curriculum";
+import { variants } from "../databases";
 import React, { useEffect, useState, lazy, Suspense } from "react";
 
 import {
@@ -71,6 +73,13 @@ function App() {
       progress.textSize === "large" ? "21px" : "18px",
     );
   }, [progress.textSize]);
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDemo(false);
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
   const navigate = (s: string) => {
     location.hash = s;
   };
@@ -168,9 +177,31 @@ function App() {
           >
             <Menu size={22} />
           </button>
-          <div className="breadcrumb">
-            SQL Lab <ChevronRight size={14} />
+          <div className="breadcrumb" aria-label="Хлебные крошки">
+            <a href="#home">SQL Lab</a> <ChevronRight size={14} />
             <strong>{navigation.find((n) => n[0] === page)?.[1]}</strong>
+            {page === "theory" && (
+              <>
+                <ChevronRight size={14} />
+                <span>
+                  {
+                    modules.find(
+                      (m) =>
+                        progress.lastTopic >= m.start &&
+                        progress.lastTopic < m.end,
+                    )?.title
+                  }
+                </span>
+                <ChevronRight size={14} />
+                <span>{lessons[progress.lastTopic].title}</span>
+              </>
+            )}
+            {page === "practice" && (
+              <>
+                <ChevronRight size={14} />
+                <span>{variants[progress.variant - 1].name}</span>
+              </>
+            )}
           </div>
           <span className="topbar-note">
             Учитесь. Практикуйтесь. Создавайте.
@@ -199,6 +230,33 @@ function App() {
           </div>
           <span className="avatar">С</span>
         </header>
+        {demo && (
+          <section
+            className="demo-toolbar"
+            aria-label="Управление демонстрацией"
+          >
+            <strong>Демонстрация</strong>
+            <label>
+              Пример{" "}
+              <select
+                aria-label="Быстрый переход к примеру"
+                value={progress.lastTopic}
+                onChange={(e) => navigate("theory?topic=" + e.target.value)}
+              >
+                {lessons.map((l, i) => (
+                  <option key={l.title} value={i}>
+                    {i + 1}. {l.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <a href="#practice">Практикум</a>
+            <a href={"#variants?id=" + progress.primaryVariant}>
+              Схема варианта
+            </a>
+            <span>Временный режим · Esc для выхода</span>
+          </section>
+        )}
         {settings && (
           <section
             className="settings-panel panel"

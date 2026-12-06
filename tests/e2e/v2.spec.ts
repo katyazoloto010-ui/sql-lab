@@ -1,5 +1,72 @@
 import { test, expect } from "@playwright/test";
 import { initial, progressFile } from "../../src/services/progress";
+test("Преподавателю: фильтрация банка и отдельные комплекты конструктора", async ({
+  page,
+}) => {
+  await page.goto("#teacher");
+  await page.getByRole("tab", { name: "Банк заданий", exact: true }).click();
+  await page.getByLabel("Фильтр банка: область").selectOption("4");
+  await page.getByLabel("Фильтр банка: сложность").selectOption("3");
+  await expect(
+    page.getByText("Найдено: 3 заданий.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "Конструктор", exact: true }).click();
+  await page.getByLabel("Область работы").selectOption("4");
+  await page.getByLabel("Сложность работы").selectOption("3");
+  await page.getByLabel("Количество заданий").fill("4");
+  await page.getByRole("button", { name: "Сформировать работу" }).click();
+  await expect(page.getByRole("status")).toContainText("доступно 3");
+  await page.getByLabel("Количество заданий").fill("3");
+  await page.getByRole("button", { name: "Сформировать работу" }).click();
+  await expect(page.locator(".generated-work")).toContainText(
+    "Максимум 9 баллов",
+  );
+  await expect(page.locator(".generated-work pre")).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Скачать работу (HTML)", exact: true })
+    .click();
+  expect((await download).suggestedFilename()).toBe("sql-lab-worksheet.html");
+  await page.getByRole("button", { name: "Показать отдельные ответы" }).click();
+  await expect(page.locator(".generated-work pre")).toHaveCount(3);
+  await expect(page.locator(".generated-work")).toContainText("nightly_rate");
+});
+test("Временная демонстрация увеличивает текст и переключает примеры без изменения настроек", async ({
+  page,
+}) => {
+  await page.goto("#theory?topic=8");
+  await expect(page.locator(".lesson-article h2")).toHaveText(
+    "Оператор SELECT",
+  );
+  await page
+    .getByRole("button", { name: "Режим демонстрации", exact: true })
+    .click();
+  await expect(page.locator(".demo-toolbar")).toBeVisible();
+  await expect(page.locator(".sidebar")).toBeHidden();
+  expect(
+    await page
+      .locator(".lesson-article p")
+      .first()
+      .evaluate((e) => getComputedStyle(e).fontSize),
+  ).toBe("24px");
+  await page.getByLabel("Быстрый переход к примеру").selectOption("9");
+  await expect(page.locator(".lesson-article h2")).toContainText("WHERE");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".demo-toolbar")).toHaveCount(0);
+  expect(
+    await page
+      .locator(".lesson-article p")
+      .first()
+      .evaluate((e) => getComputedStyle(e).fontSize),
+  ).toBe("18px");
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("sql-lab-v1")!).textSize,
+    ),
+  ).toBe("normal");
+  await page.reload();
+  await expect(page.locator(".app")).not.toHaveClass(/demo-mode/);
+});
 test("Прогресс: выбор основного варианта, экспорт и проверяемый импорт", async ({
   page,
 }) => {

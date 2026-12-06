@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import {
   Check,
   ArrowRight,
@@ -34,6 +34,32 @@ export function Theory({
     [search, setSearch] = useState(""),
     [answers, setAnswers] = useState<number[]>([]),
     [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    update((p) => ({
+      ...p,
+      lastTopic: selected,
+      lastPage: "theory?topic=" + selected,
+    }));
+  }, [selected]);
+  useEffect(() => {
+    const on = () => {
+      const t = Number(
+        new URLSearchParams(location.hash.split("?")[1]).get("topic"),
+      );
+      if (
+        location.hash.startsWith("#theory?") &&
+        Number.isInteger(t) &&
+        t >= 0 &&
+        t < 20
+      ) {
+        setSelected(t);
+        setAnswers([]);
+        setFeedback("");
+      }
+    };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
   const l = lessons[selected],
     quiz = progress.quizzes[selected];
   function select(i: number) {

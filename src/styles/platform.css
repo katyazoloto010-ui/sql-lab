@@ -1222,3 +1222,114 @@ caption {
     break-inside: avoid;
   }
 }
+.demo-mode {
+  --lesson-size: 24px;
+  --code-size: 21px;
+}
+.demo-mode .sidebar,
+.demo-mode .lesson-list,
+.demo-mode .topbar-note,
+.demo-mode .avatar,
+.demo-mode footer,
+.demo-mode .panel-resizer,
+.demo-mode .eyebrow,
+.demo-mode .lesson-article .sources,
+.demo-mode .local-badge {
+  display: none !important;
+}
+.demo-mode .main-shell {
+  margin-left: 0;
+}
+.demo-mode .theory-layout {
+  grid-template-columns: 1fr;
+}
+.demo-mode .lesson-article {
+  max-width: 1250px;
+  margin: 0 auto;
+  width: 100%;
+}
+.demo-mode .article h2 {
+  font-size: 36px;
+}
+.demo-mode .article h3 {
+  font-size: 27px;
+}
+.demo-mode .assignment p,
+.demo-mode .assignment .callout {
+  font-size: 21px;
+}
+.demo-mode .result-panel th,
+.demo-mode .result-panel td,
+.demo-mode .interactive-example th,
+.demo-mode .interactive-example td {
+  font-size: 21px;
+}
+.demo-mode .quiz-option,
+.demo-mode legend {
+  font-size: 21px;
+}
+.demo-mode .execution-meta {
+  font-size: 17px;
+}
+.demo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 16px 32px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--border);
+}
+.demo-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.demo-toolbar select {
+  max-width: 390px;
+}
+.demo-toolbar > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.demo-mode .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+}
+.demo-mode .mobile-menu {
+  display: none;
+}
+.demo-mode .relation-diagram span {
+  font-size: 21px;
+  padding: 20px;
+}
+.demo-mode .relation-diagram small {
+  font-size: 17px;
+}
+@media (max-width: 750px) {
+  .demo-toolbar {
+    padding: 15px;
+    gap: 12px;
+  }
+  .demo-toolbar label {
+    display: grid;
+    width: 100%;
+  }
+  .demo-toolbar select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .demo-mode {
+    --lesson-size: 21px;
+    --code-size: 18px;
+  }
+}
+@media print {
+  .demo-toolbar,
+  .settings-panel,
+  .collapse-nav {
+    display: none !important;
+  }
+}
