@@ -29,7 +29,8 @@ const record = (p: unknown): Record<string, unknown> =>
   p && typeof p === "object" && !Array.isArray(p)
     ? (p as Record<string, unknown>)
     : {};
-const strings = (p: unknown) => (Array.isArray(p) ? p.filter(taskId) : []);
+const strings = (p: unknown) =>
+  Array.isArray(p) ? [...new Set(p.filter(taskId))] : [];
 const variant = (p: unknown) =>
   Number.isInteger(p) && Number(p) >= 1 && Number(p) <= 6 ? Number(p) : 1;
 export function normalizeProgress(value: unknown): Progress {
@@ -41,7 +42,8 @@ export function normalizeProgress(value: unknown): Progress {
     const id = Number(
       key.startsWith("sandbox-") ? key.slice(8) : key.split("-")[0],
     );
-    if (p.schemaVersion !== 2 && id >= 1 && id <= 6) drafts[key] = migrateSql({ id }, sql);
+    if (p.schemaVersion !== 2 && id >= 1 && id <= 6)
+      drafts[key] = migrateSql({ id }, sql);
   }
   return {
     ...initial,
@@ -196,6 +198,75 @@ export function parseProgressFile(text: string): Progress {
   )
     throw new Error(
       "Структура прогресса повреждена: проверьте темы, задания, варианты и черновики.",
+    );
+  const obj = (v: unknown) => v && typeof v === "object" && !Array.isArray(v);
+  const ids = (v: unknown) => Array.isArray(v) && v.every(taskId);
+  if (p.schemaVersion !== undefined && p.schemaVersion !== 2)
+    throw new Error("Неподдерживаемая версия учебных схем.");
+  if (
+    !obj(p.hints) ||
+    Object.entries(p.hints).some(
+      ([k, v]) =>
+        !taskId(k) || !Number.isInteger(v) || Number(v) < 0 || Number(v) > 4,
+    ) ||
+    !ids(p.viewedSolutions) ||
+    !ids(p.independentSolved) ||
+    !ids(p.legacySolved) ||
+    !obj(p.quizzes) ||
+    Object.entries(p.quizzes).some(([k, v]) => {
+      const q = v as any;
+      return (
+        !/^\d+$/.test(k) ||
+        Number(k) > 19 ||
+        !q ||
+        !Array.isArray(q.answers) ||
+        q.answers.length !== 3 ||
+        q.answers.some(
+          (a: unknown) =>
+            !Number.isInteger(a) || Number(a) < 0 || Number(a) > 2,
+        ) ||
+        q.total !== 3 ||
+        !Number.isInteger(q.score) ||
+        q.score < 0 ||
+        q.score > 3 ||
+        !Number.isFinite(Date.parse(q.at))
+      );
+    }) ||
+    !Array.isArray(p.queryHistory) ||
+    p.queryHistory.some(
+      (h: any) =>
+        !h ||
+        typeof h.query !== "string" ||
+        variant(h.variant) !== h.variant ||
+        !Number.isFinite(Date.parse(h.at)),
+    ) ||
+    !Array.isArray(p.activity) ||
+    p.activity.some(
+      (a: any) =>
+        !a ||
+        typeof a.id !== "string" ||
+        typeof a.title !== "string" ||
+        !["topic", "task", "quiz"].includes(a.type) ||
+        !Number.isFinite(Date.parse(a.at)),
+    ) ||
+    !obj(p.sandboxTabs) ||
+    Object.entries(p.sandboxTabs).some(
+      ([k, t]) =>
+        !/^[1-6]$/.test(k) ||
+        !Array.isArray(t) ||
+        t.length < 1 ||
+        t.length > 6 ||
+        t.some(
+          (x: any) =>
+            !x ||
+            typeof x.id !== "string" ||
+            typeof x.title !== "string" ||
+            typeof x.sql !== "string",
+        ),
+    )
+  )
+    throw new Error(
+      "Структура файла повреждена: неверные подсказки, вопросы, история или вкладки.",
     );
   return normalizeProgress(p);
 }
