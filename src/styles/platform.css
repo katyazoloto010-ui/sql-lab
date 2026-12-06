@@ -1333,3 +1333,19 @@ caption {
     display: none !important;
   }
 }
+:root {
+  --syntax-keyword: #116b40;
+  --syntax-string: #9a531f;
+  --syntax-number: #2879be;
+}
+[data-theme="dark"] {
+  --syntax-keyword: #83d9a5;
+  --syntax-string: #edc08d;
+  --syntax-number: #8ac8f3;
+}
+.article p {
+  max-width: 90ch;
+}
+.task-requirements li {
+  color: var(--muted);
+}

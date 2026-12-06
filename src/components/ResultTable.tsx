@@ -37,7 +37,8 @@ export function ResultTable({ result }: { result: Result }) {
       )}
       {result.truncated && (
         <p className="notice">
-          Показаны первые 500 строк. Уточните фильтр для полного результата.
+          Показаны первые {result.values.length} строк. Уточните фильтр для
+          полного результата.
         </p>
       )}
     </div>

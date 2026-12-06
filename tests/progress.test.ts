@@ -6,10 +6,17 @@ import {
   parseProgressFile,
 } from "../src/services/progress";
 describe("Совместимость и перенос прогресса", () => {
-  it('Мигрирует имена SQL-полей, сохраняя текстовые литералы и новые пользовательские таблицы',()=>{
-    const p=normalizeProgress({topics:[],solved:[],drafts:{'1-1':"SELECT group_id,value,'value' FROM books"}});
-    expect(p.drafts['1-1']).toBe("SELECT author_id,price,'value' FROM books");
-    expect(normalizeProgress({...p,drafts:{'1-1':'SELECT value FROM custom'}}).drafts['1-1']).toBe('SELECT value FROM custom');
+  it("Мигрирует имена SQL-полей, сохраняя текстовые литералы и новые пользовательские таблицы", () => {
+    const p = normalizeProgress({
+      topics: [],
+      solved: [],
+      drafts: { "1-1": "SELECT group_id,value,'value' FROM books" },
+    });
+    expect(p.drafts["1-1"]).toBe("SELECT author_id,price,'value' FROM books");
+    expect(
+      normalizeProgress({ ...p, drafts: { "1-1": "SELECT value FROM custom" } })
+        .drafts["1-1"],
+    ).toBe("SELECT value FROM custom");
   });
   it("Мигрирует старый формат без потери выполненных работ и черновиков", () => {
     const p = normalizeProgress({

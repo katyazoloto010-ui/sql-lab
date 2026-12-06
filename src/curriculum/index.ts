@@ -1,3 +1,4 @@
+import { resultNotes } from "./results";
 import { support, practiceSolutions, practicePrompts } from "./support";
 export const sources = {
   language: "https://www.sqlite.org/lang.html",
@@ -383,9 +384,30 @@ const baseLessons: Lesson[] = [
     [sources.select, sources.aggregate, sources.keys],
   ),
 ];
+const extraTerms: Record<number, [string, string][]> = {
+  1: [
+    [
+      "WebAssembly",
+      "Двоичный формат программы, который браузер может выполнять вместе с JavaScript.",
+    ],
+  ],
+  4: [
+    ["BLOB", "Класс хранения произвольной последовательности байтов."],
+    ["STRICT", "Режим таблицы SQLite с более строгой проверкой типов."],
+  ],
+  5: [
+    [
+      "rowid",
+      "Внутренний целочисленный идентификатор строки обычной rowid-таблицы SQLite.",
+    ],
+  ],
+  11: [["Collation", "Правило сравнения и упорядочивания текстовых значений."]],
+};
 export const lessons = baseLessons.map((l, i) => ({
   ...l,
   ...support[i],
+  terms: [...support[i].terms, ...(extraTerms[i] || [])],
+  resultNote: resultNotes[i],
   practiceSolution: practiceSolutions[i],
   practicePrompt: practicePrompts[i],
   summary: `${support[i].goal} ${support[i].quiz[0].explanation}`,

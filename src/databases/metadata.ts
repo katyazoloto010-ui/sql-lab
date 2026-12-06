@@ -44,7 +44,11 @@ export function semanticSql(v: Pick<Variant, "id">, text: string) {
 export function migrateSql(v: Pick<Variant, "id">, sql: string) {
   return sql.replace(
     /'(?:''|[^'])*'|\b(?:group_id|value|item_id|person_id|quantity|date)\b/g,
-    (part) => (part.startsWith("'") ? part : semanticSql(v, part)),
+    (part, offset) =>
+      part.startsWith("'") ||
+      (part === "date" && /^\s*\(/.test(sql.slice(offset + part.length)))
+        ? part
+        : semanticSql(v, part),
   );
 }
 export type Field = {

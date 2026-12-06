@@ -43,12 +43,15 @@ export function createSqlClient() {
       worker.onmessage = (e) => {
         if (e.data.id === id) finish(e.data);
       };
-      worker.onerror = () =>
+      worker.onerror = () => {
+        worker?.terminate();
+        worker = undefined;
         finish({
           status: "error",
           message:
             "Не удалось запустить SQLite. Проверьте загрузку WebAssembly.",
         });
+      };
       worker.postMessage({ id, ...payload });
     });
   }

@@ -5,6 +5,11 @@ export function DatabaseSchema({ variant }: { variant: Variant }) {
   return (
     <div className="database-schema">
       <h3>Связи таблиц (ER)</h3>
+      <p className="muted">
+        ER — диаграмма «сущность — связь». PK — первичный ключ строки; FK —
+        внешний ключ со ссылкой на другую таблицу. 1 → N означает «один ко
+        многим».
+      </p>
       <div className="relation-diagram">
         <span>
           {tables[0].name}

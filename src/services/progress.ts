@@ -138,6 +138,7 @@ export function normalizeProgress(value: unknown): Progress {
         ([k, v]) =>
           /^[1-6]$/.test(k) &&
           Array.isArray(v) &&
+          v.length >= 1 &&
           v.length <= 6 &&
           v.every(
             (t) =>

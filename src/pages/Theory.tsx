@@ -292,11 +292,8 @@ export function Theory({
                 <li key={line}>{line}</li>
               ))}
             </ol>
-            <p>
-              Результат интерпретируется по выбранным столбцам и операциям:{" "}
-              {l.goal} Если набор пуст, проверьте границы условий; для изменения
-              данных отсутствие таблицы результата само по себе не означает
-              ошибку.
+            <p className="example-explanation">
+              <strong>Как понять результат:</strong> {l.resultNote}
             </p>
           </section>
           <section id="lesson-mistakes" className="callout warning">

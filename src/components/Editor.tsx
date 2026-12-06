@@ -3,6 +3,15 @@ import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import { EditorState, Prec } from "@codemirror/state";
 import { sql, SQLite } from "@codemirror/lang-sql";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
+const labSyntax = HighlightStyle.define([
+  { tag: tags.keyword, color: "var(--syntax-keyword)" },
+  { tag: tags.string, color: "var(--syntax-string)" },
+  { tag: tags.number, color: "var(--syntax-number)" },
+  { tag: tags.comment, color: "var(--muted)", fontStyle: "italic" },
+  { tag: tags.operator, color: "var(--text)" },
+]);
 export function Editor({
   value,
   onChange,
@@ -43,6 +52,7 @@ export function Editor({
           "No diagnostics": "Нет замечаний",
         }),
         basicSetup,
+        syntaxHighlighting(labSyntax),
         sql({ dialect: SQLite, schema }),
         Prec.highest(
           keymap.of([

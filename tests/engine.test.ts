@@ -1,7 +1,7 @@
 import { beforeAll, describe, it, expect } from "vitest";
 import initSqlJs from "sql.js";
 import type { SqlJsStatic } from "sql.js";
-import { variants, seed } from "../src/databases";
+import { variants, seed, columns } from "../src/databases";
 import { tasksFor } from "../src/tasks";
 import { check, execute } from "../src/services/engine";
 import { equalResults, csv } from "../src/utils/compare";
@@ -40,6 +40,25 @@ describe("Шесть вариантов и 72 эталона", () => {
         expect(check(SQL, v.id, t.index, t.solution).status).toBe("correct"));
   }
 });
+for (const v of variants)
+  it(`${v.name}: альтернативные выборки, DISTINCT, JOIN и нулевые связи`, () => {
+    const [a, b, c] = v.tables,
+      m = columns(v);
+    for (const [i, sql] of [
+      [0, `SELECT b.* FROM ${b} b`],
+      [2, `SELECT * FROM ${b} WHERE NOT(${m.value} <= 700)`],
+      [
+        5,
+        `SELECT city FROM ${c} WHERE city IS NOT NULL GROUP BY city ORDER BY city LIMIT 3`,
+      ],
+      [8, `SELECT b.name,a.name FROM ${a} a,${b} b WHERE a.id=b.${m.parent}`],
+      [
+        10,
+        `SELECT a.id,(SELECT COUNT(*) FROM ${b} b WHERE b.${m.parent}=a.id) FROM ${a} a`,
+      ],
+    ] as const)
+      expect(check(SQL, v.id, i, sql).status).toBe("correct");
+  });
 it("Принимает альтернативный способ и другие псевдонимы", () => {
   expect(
     check(

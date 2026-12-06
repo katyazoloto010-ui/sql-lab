@@ -75,7 +75,10 @@ function App() {
   }, [progress.textSize]);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDemo(false);
+      if (e.key === "Escape") {
+        setDemo(false);
+        setMobile(false);
+      }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
@@ -173,6 +176,7 @@ function App() {
           <button
             className="icon-button mobile-menu"
             aria-label="Открыть меню"
+            aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
             <Menu size={22} />
@@ -323,7 +327,7 @@ function App() {
           ) : page === "progress" ? (
             <Progress progress={progress} update={setProgress} />
           ) : page === "teacher" ? (
-            <Teacher />
+            <Teacher update={setProgress} />
           ) : (
             <About />
           )}

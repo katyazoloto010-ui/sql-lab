@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   Play,
   Square,
@@ -37,6 +37,7 @@ export function Workspace({
   progress: Progress;
   update: React.Dispatch<React.SetStateAction<Progress>>;
 }) {
+  const bench = useRef<HTMLDivElement>(null);
   const client = useMemo(
     () => sqlClients[sandbox ? "sandbox" : "practice"],
     [sandbox],
@@ -52,7 +53,7 @@ export function Workspace({
     [structure, setStructure] = useState<DbTable[]>([]),
     [message, setMessage] = useState(""),
     [status, setStatus] = useState(""),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState(true),
     [tab, setTab] = useState<"result" | "schema">("result"),
     [elapsed, setElapsed] = useState<number>(),
     [full, setFull] = useState(false),
@@ -123,6 +124,9 @@ export function Workspace({
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, []);
+  useEffect(() => {
+    if (full) bench.current?.focus();
+  }, [full]);
   async function run(check = false, query = value) {
     if (busy) return;
     setBusy(true);
@@ -215,6 +219,33 @@ export function Workspace({
   }
   return (
     <div
+      ref={bench}
+      tabIndex={-1}
+      role={full ? "dialog" : undefined}
+      aria-modal={full ? true : undefined}
+      aria-label={full ? "Полноэкранная SQL-среда" : undefined}
+      onKeyDown={(e) => {
+        if (!full || e.key !== "Tab") return;
+        const nodes = [
+          ...e.currentTarget.querySelectorAll<HTMLElement>(
+            'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),[contenteditable="true"]',
+          ),
+        ].filter((n) => n.offsetParent !== null);
+        if (!nodes.length) return;
+        const first = nodes[0],
+          last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (
+          !e.shiftKey &&
+          (document.activeElement === last ||
+            document.activeElement === bench.current)
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }}
       className={full ? "sql-workbench workspace-fullscreen" : "sql-workbench"}
     >
       <div className="page-heading">
@@ -619,7 +650,9 @@ export function Workspace({
                 {tables?.values.map(([name, sql]) => (
                   <pre key={String(name)}>{String(sql)};</pre>
                 ))}
-                <DatabaseSchema variant={v} />
+                {structure.some((t) => v.tables.includes(t.name)) && (
+                  <DatabaseSchema variant={v} />
+                )}
               </div>
             )}
           </section>

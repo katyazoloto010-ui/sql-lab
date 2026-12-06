@@ -1,3 +1,4 @@
+import type { Progress } from "../types";
 import { useState } from "react";
 import {
   Printer,
@@ -23,7 +24,11 @@ const tabs = [
   ["criteria", "Критерии", CheckSquare],
   ["resources", "Ресурсы", ExternalLink],
 ] as const;
-export function Teacher() {
+export function Teacher({
+  update,
+}: {
+  update: React.Dispatch<React.SetStateAction<Progress>>;
+}) {
   const [tab, setTab] = useState<string>("lesson"),
     [bankV, setBankV] = useState(0),
     [bankLevel, setBankLevel] = useState(0),
@@ -196,7 +201,19 @@ export function Teacher() {
             </div>
             <p>Найдено: {bank.length} заданий.</p>
             {bank.map((t) => (
-              <details className="solution" key={t.id}>
+              <details
+                className="solution"
+                key={t.id}
+                onToggle={(e) => {
+                  if (e.currentTarget.open)
+                    update((p) => ({
+                      ...p,
+                      viewedSolutions: [
+                        ...new Set([...p.viewedSolutions, t.id]),
+                      ],
+                    }));
+                }}
+              >
                 <summary>
                   {t.variant.name} · {t.index + 1}. {t.title} ·{" "}
                   {levelNames[t.level]} · {t.maxScore} б.
@@ -332,7 +349,19 @@ export function Teacher() {
                   <button
                     className="text-button"
                     aria-pressed={answers}
-                    onClick={() => setAnswers((a) => !a)}
+                    onClick={() => {
+                      if (!answers)
+                        update((p) => ({
+                          ...p,
+                          viewedSolutions: [
+                            ...new Set([
+                              ...p.viewedSolutions,
+                              ...work.tasks.map((t) => t.id),
+                            ]),
+                          ],
+                        }));
+                      setAnswers((a) => !a);
+                    }}
                   >
                     {answers
                       ? "Показать работу студента"

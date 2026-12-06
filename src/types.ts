@@ -27,7 +27,11 @@ export type Result = {
   values: (string | number | null | Uint8Array)[][];
   truncated?: boolean;
 };
-export type DbTable={name:string;sql:string;fields:{name:string;type:string;pk:boolean;fk?:string}[]};
+export type DbTable = {
+  name: string;
+  sql: string;
+  fields: { name: string; type: string; pk: boolean; fk?: string }[];
+};
 export type Progress = {
   version: 2;
   schemaVersion: 2;
