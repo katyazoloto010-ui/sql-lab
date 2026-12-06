@@ -59,9 +59,32 @@ test("Все разделы: обе темы, читаемость и сетка
       }
     }
   }
-  await page.getByRole('button',{name:'Светлая тема',exact:true}).click();
-  await page.goto('#practice');await expect(page.getByRole('button',{name:'Выполнить',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Задание 3',exact:true}).click();await page.locator('.cm-content').fill('SELECT * FROM books WHERE price>700;');await page.getByRole('button',{name:'Проверить',exact:true}).click();await expect(page.getByRole('status')).toContainText('выполнено верно');await page.screenshot({path:'test-results/visual/practice-result.png'});
-  await page.goto('#theory?topic=9');const example=page.locator('.interactive-example').first();await example.getByRole('button',{name:'Выполнить пример',exact:true}).click();await expect(example.getByRole('cell',{name:'Основы SQL',exact:true})).toBeVisible();await example.scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/visual/theory-example.png'});
-  await page.getByRole('button',{name:'Режим демонстрации',exact:true}).click();await page.screenshot({path:'test-results/visual/demo.png'});await page.keyboard.press('Escape');
+  await page.getByRole("button", { name: "Светлая тема", exact: true }).click();
+  await page.goto("#practice");
+  await expect(
+    page.getByRole("button", { name: "Выполнить", exact: true }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Задание 3", exact: true }).click();
+  await page
+    .locator(".cm-content")
+    .fill("SELECT * FROM books WHERE price>700;");
+  await page.getByRole("button", { name: "Проверить", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("выполнено верно");
+  await page.screenshot({ path: "test-results/visual/practice-result.png" });
+  await page.goto("#theory?topic=9");
+  const example = page.locator(".interactive-example").first();
+  await example
+    .getByRole("button", { name: "Выполнить пример", exact: true })
+    .click();
+  await expect(
+    example.getByRole("cell", { name: "Основы SQL", exact: true }),
+  ).toBeVisible();
+  await example.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/visual/theory-example.png" });
+  await page
+    .getByRole("button", { name: "Режим демонстрации", exact: true })
+    .click();
+  await page.screenshot({ path: "test-results/visual/demo.png" });
+  await page.keyboard.press("Escape");
   expect(errors).toEqual([]);
 });
