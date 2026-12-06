@@ -1,7 +1,7 @@
 name: Проверка и публикация SQL Lab
 on:
   push:
-    branches: [main, 'release/**']
+    branches: [main, "release/**"]
   pull_request:
   workflow_dispatch:
 permissions:
